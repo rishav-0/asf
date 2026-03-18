@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Instrument_Sans, Geist_Mono } from 'next/font/google'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
+import { TickerTape } from '@/components/ticker-tape'
 
 import './globals.css'
 
@@ -80,6 +81,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Navbar />
+          <TickerTape />
           <main>{children}</main>
           <Footer />
         </ThemeProvider>

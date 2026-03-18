@@ -2,6 +2,7 @@
 
 import { CalculatorTemplate } from '@/components/calculator-template'
 import { calculateRetirement, calculatorTypes } from '@/lib/calculator-engine'
+import { formatCurrency } from '@/lib/format-currency'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -24,39 +25,49 @@ export default function RetirementCalculator() {
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-white/80 text-sm mb-1">Years to Retirement</p>
-            <p className="text-3xl font-bold">{result.yearsToRetirement} years</p>
+            <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">Years to Retirement</p>
+            <p className="font-mono text-2xl text-white font-bold">{result.yearsToRetirement} Y</p>
           </div>
           <div>
-            <p className="text-white/80 text-sm mb-1">Monthly Expense Now</p>
-            <p className="text-2xl font-bold">₹{result.monthlyExpenseNow.toLocaleString('en-IN')}</p>
+            <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">Monthly Expense Now</p>
+            <p className="font-mono text-2xl text-white font-bold">{formatCurrency(result.monthlyExpenseNow)}</p>
           </div>
         </div>
-        <div className="bg-white/10 rounded-lg p-4">
-          <p className="text-white/80 text-sm mb-1">Corpus Needed at Retirement</p>
-          <p className="text-4xl font-bold">₹{result.corpusNeeded.toLocaleString('en-IN')}</p>
+
+        <div className="bg-emerald-500/10 p-4 border border-emerald-500/30">
+          <p className="font-mono text-[10px] text-emerald-500 uppercase tracking-widest mb-2">Retirement Corpus Needed</p>
+          <p className="font-mono text-3xl text-emerald-500 font-bold">{formatCurrency(result.corpusNeeded)}</p>
         </div>
-        <p className="text-white/70 text-sm">
-          Monthly Expense at Retirement: <span className="text-green-300 font-bold">₹{result.monthlyExpenseAtRetirement.toLocaleString('en-IN')}</span>
-        </p>
+
+        <div className="bg-slate-800/30 p-4">
+          <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">Monthly Expense at Retirement</p>
+          <p className="font-mono text-xl text-emerald-500 font-bold">{formatCurrency(result.monthlyExpenseAtRetirement)}</p>
+        </div>
       </div>
     )
   }
 
   const renderChart = (result: any) => {
     const data = [
-      { name: 'Current', value: result.monthlyExpenseNow },
-      { name: 'At Retirement', value: result.monthlyExpenseAtRetirement },
+      { name: 'Now', expense: result.monthlyExpenseNow, fill: '#64748B' },
+      { name: 'At Retirement', expense: result.monthlyExpenseAtRetirement, fill: '#10B981' },
     ]
 
     return (
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={250}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-          <XAxis dataKey="name" stroke="#6B7280" />
-          <YAxis stroke="#6B7280" />
-          <Tooltip formatter={(value: any) => `₹${value.toLocaleString('en-IN')}`} />
-          <Bar dataKey="value" fill="#4F46E5" name="Monthly Expense" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+          <XAxis dataKey="name" stroke="#64748B" fontSize={12} fontFamily="Geist Mono" />
+          <YAxis stroke="#64748B" fontSize={12} fontFamily="Geist Mono" tickFormatter={(v) => `₹${(v/1000).toFixed(0)}K`} />
+          <Tooltip
+            contentStyle={{ backgroundColor: '#0F172A', border: '1px solid #1E293B', borderRadius: 0, fontFamily: 'Geist Mono' }}
+            formatter={(value: any) => formatCurrency(value)}
+          />
+          <Bar dataKey="expense" name="Monthly Expense" radius={0}>
+            {data.map((entry, index) => (
+              <rect key={`cell-${index}`} fill={entry.fill} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     )
@@ -64,10 +75,10 @@ export default function RetirementCalculator() {
 
   return (
     <div>
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <Link href="/calculators" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-semibold">
-            <ArrowLeft size={20} />
+      <div className="bg-midnight border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <Link href="/calculators" className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-500 font-mono text-sm transition-colors">
+            <ArrowLeft size={18} />
             Back to Calculators
           </Link>
         </div>

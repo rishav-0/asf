@@ -489,3 +489,97 @@ html {
   font-size: 0.75rem;
   text-transform: uppercase;
 }
+
+/* ===== NEW REDESIGN STYLES ===== */
+
+body {
+  background-color: #FFFFFF;
+  background-image: 
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark body {
+  background-color: #020817;
+  background-image: 
+    linear-gradient(to right, rgba(248, 250, 252, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(248, 250, 252, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.cmd-hover {
+  position: relative;
+  font-variant: small-caps;
+  display: inline-flex;
+  align-items: center;
+}
+.cmd-hover::before {
+  content: ">_";
+  position: absolute;
+  left: -24px;
+  opacity: 0;
+  color: #10B981;
+  font-family: 'Geist Mono', monospace;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateX(4px);
+  font-weight: bold;
+}
+.cmd-hover:hover::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.blueprint-hover {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.blueprint-hover::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.3s ease, inset 0.3s ease;
+}
+.blueprint-hover:hover::after {
+  border-color: #0F172A;
+  inset: -4px;
+}
+
+.high-tension-enter {
+  animation: high-tension 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes high-tension {
+  0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.shuffle-number {
+  animation: shuffle 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-block;
+}
+@keyframes shuffle {
+  0% { transform: translateY(-100%); opacity: 0; }
+  50% { transform: translateY(10%); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Number Roll Animation for live updates */
+.number-roll {
+  animation: numberRoll 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes numberRoll {
+  0% { transform: translateY(-20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Pulse shimmer for live data */
+.pulse-shimmer {
+  animation: pulseShimmer 1.5s ease-in-out infinite;
+}
+@keyframes pulseShimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+

@@ -23,6 +23,10 @@ import {
   ArrowUpRight,
   Command,
   Search,
+  TrendingDown,
+  Wallet,
+  PiggyBank,
+  Building2,
 } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 
@@ -68,128 +72,225 @@ function AnimatedCounter({ end, suffix = '', prefix = '' }: { end: number; suffi
   return <span ref={ref}>{prefix}{count}{suffix}</span>
 }
 
-function WireframeChart() {
+function WireframeChart({ type }: { type: 'investing' | 'sip' | 'stocks' }) {
+  const paths = {
+    investing: "M 0 80 C 40 70, 80 90, 120 60 S 160 30, 200 50 S 240 20, 280 35 S 320 15, 360 25 S 400 10, 400 10",
+    sip: "M 0 100 Q 50 95, 80 85 T 160 60 T 240 35 T 320 20 T 400 5",
+    stocks: "M 0 50 L 40 70 L 80 40 L 120 80 L 160 30 L 200 60 L 240 20 L 280 70 L 320 40 L 360 60 L 400 30"
+  }
+
+  const colors = {
+    investing: '#10B981',
+    sip: '#0F172A',
+    stocks: '#F59E0B'
+  }
+
   return (
-    <svg viewBox="0 0 400 200" className="w-full h-full">
+    <svg viewBox="0 0 400 120" className="w-full h-full opacity-60 grayscale transition-all duration-500 group-hover:opacity-100 group-hover:grayscale-0">
       <defs>
-        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E2E8F0" strokeWidth="0.5" />
+        <pattern id={`grid-${type}`} width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#CBD5E1" strokeWidth="0.5" />
         </pattern>
+        <linearGradient id={`gradient-${type}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={colors[type]} stopOpacity="0.3" />
+          <stop offset="100%" stopColor={colors[type]} stopOpacity="0" />
+        </linearGradient>
       </defs>
       
-      <rect width="400" height="200" fill="url(#grid)" />
-      
-      <line x1="40" y1="180" x2="380" y2="180" className="wireframe-stroke-thin" />
-      <line x1="40" y1="20" x2="40" y2="180" className="wireframe-stroke-thin" />
+      <rect width="400" height="120" fill={`url(#grid-${type})`} />
+      <line x1="0" y1="100" x2="400" y2="100" stroke="#E2E8F0" strokeWidth="1" />
+      <line x1="0" y1="0" x2="0" y2="100" stroke="#E2E8F0" strokeWidth="1" />
       
       <path 
-        d="M 40 160 Q 80 155, 100 140 T 160 100 T 220 80 T 280 60 T 340 40 T 380 25"
-        className="wireframe-stroke"
-        strokeDasharray="600"
-        strokeDashoffset="600"
-        style={{ animation: 'draw-line 2s ease-out forwards', animationDelay: '0.5s' }}
+        d={paths[type]}
+        fill="none"
+        stroke={colors[type]}
+        strokeWidth="2"
+        strokeDasharray="500"
+        strokeDashoffset="500"
+        className="transition-all duration-1000"
+      />
+      <path 
+        d={paths[type] + " L 400 120 L 0 120 Z"}
+        fill={`url(#gradient-${type})`}
+        className="transition-all duration-1000"
       />
       
-      <circle cx="100" cy="140" r="4" fill="#0F172A" className="animate-pulse-dot" />
-      <circle cx="160" cy="100" r="4" fill="#0F172A" className="animate-pulse-dot" style={{ animationDelay: '0.3s' }} />
-      <circle cx="220" cy="80" r="4" fill="#0F172A" className="animate-pulse-dot" style={{ animationDelay: '0.6s' }} />
-      <circle cx="280" cy="60" r="4" fill="#0F172A" className="animate-pulse-dot" style={{ animationDelay: '0.9s' }} />
-      <circle cx="340" cy="40" r="4" fill="#0F172A" className="animate-pulse-dot" style={{ animationDelay: '1.2s' }} />
-      
-      <line x1="100" y1="180" x2="100" y2="140" className="wireframe-dotted wireframe-stroke-thin" />
-      <line x1="220" y1="180" x2="220" y2="80" className="wireframe-dotted wireframe-stroke-thin" />
-      <line x1="340" y1="180" x2="340" y2="40" className="wireframe-dotted wireframe-stroke-thin" />
-      
-      <text x="95" y="195" fontSize="10" fill="#64748B" fontFamily="Geist Mono, monospace">6M</text>
-      <text x="215" y="195" fontSize="10" fill="#64748B" fontFamily="Geist Mono, monospace">18M</text>
-      <text x="335" y="195" fontSize="10" fill="#64748B" fontFamily="Geist Mono, monospace">30M</text>
-      
-      <text x="15" y="100" fontSize="10" fill="#64748B" fontFamily="Geist Mono, monospace" transform="rotate(-90, 15, 100)">VALUE</text>
+      <circle cx="400" cy="10" r="4" fill={colors[type]} className="animate-pulse-dot" />
     </svg>
   )
 }
 
 function HeroSection() {
+  const features = [
+    {
+      id: 'INVESTING',
+      icon: TrendingUp,
+      color: 'emerald',
+      label: '01 // CORE STRATEGY',
+      desc: 'Diversified portfolio management with real-time market analysis. Build wealth through strategic asset allocation.',
+      stats: [
+        { label: 'Avg Returns', value: '26%', positive: true },
+        { label: 'Risk Score', value: 'MED', positive: null }
+      ]
+    },
+    {
+      id: 'SIP',
+      icon: PiggyBank,
+      color: 'midnight',
+      label: '02 // SYSTEMATIC',
+      desc: 'Systematic Investment Plans that compound your wealth systematically. Small amounts, big results.',
+      stats: [
+        { label: 'Min Amount', value: '₹500', positive: null },
+        { label: 'Auto-Debit', value: 'YES', positive: true }
+      ]
+    },
+    {
+      id: 'STOCK MARKET',
+      icon: BarChart3,
+      color: 'amber',
+      label: '03 // MARKETS',
+      desc: 'Direct equity investments with expert guidance. Navigate the stock market with confidence.',
+      stats: [
+        { label: 'Stocks', value: '5000+', positive: null },
+        { label: 'Sectors', value: '45', positive: true }
+      ]
+    }
+  ]
+
   return (
-    <section className="min-h-[90vh] flex bg-pure">
-      <div className="grid grid-cols-1 lg:grid-cols-2 w-full">
-        <div className="flex flex-col justify-center px-8 lg:px-20 py-20 lg:border-r border-border">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-border mb-8 animate-fade-up">
-            <span className="text-xs font-mono text-muted-foreground tracking-label">SYSTEM</span>
-            <span className="text-xs text-emerald-600 font-mono">ONLINE</span>
+    <section className="min-h-screen flex bg-pure">
+      <div className="w-full pt-20 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="mb-16 border-b border-border pb-12">
+            <div className="inline-flex items-center gap-3 mb-6">
+              <div className="w-16 h-px bg-emerald-500" />
+              <span className="font-mono text-xs text-muted-foreground tracking-[0.3em] uppercase">
+                Assam School of Finance
+              </span>
+            </div>
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-black leading-[0.9] tracking-[tight] text-midnight mb-6">
+              Why Do We Need<br />
+              <span className="text-emerald-600">Finance?</span>
+            </h1>
+            <p className="text-lg font-mono text-muted-foreground max-w-2xl leading-relaxed">
+              Understanding the fundamentals of financial planning, investment strategies, 
+              and market dynamics for informed decision-making.
+            </p>
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-bold leading-[1.1] tracking-tight text-midnight mb-8 animate-fade-up delay-100">
-            Wealth<br />
-            Creation<br />
-            Engine
-          </h1>
+          {/* 3-Column Wireframe Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-px bg-border high-tension-enter blueprint-hover">
+            {features.map((feature, index) => (
+              <div
+                key={feature.id}
+                className={`group relative bg-pure p-8 lg:p-10 flex flex-col min-h-[400px] transition-all duration-500 ${
+                  index === 0 ? 'border-t-2 border-t-emerald-500' : ''
+                }`}
+                style={{ animationDelay: `${index * 150}ms` }}
+              >
+                {/* Blueprint Grid Background */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+                  <div 
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage: `
+                        linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px)
+                      `,
+                      backgroundSize: '20px 20px'
+                    }}
+                  />
+                </div>
 
-          <p className="text-lg text-muted-foreground max-w-md leading-relaxed mb-10 animate-fade-up delay-200">
-            Precision financial tools for investors in Assam. Build lasting wealth through data-driven planning and expert insights.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 animate-fade-up delay-300">
-            <Button className="btn-solid-primary px-8 py-5 text-base rounded-none group">
-              Start Calculating
-              <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button variant="outline" className="btn-solid-secondary px-8 py-5 text-base rounded-none">
-              Explore Tools
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-10 pt-10 animate-fade-up delay-400">
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-2">
-                {[
-                  { initial: 'R', color: 'bg-midnight' },
-                  { initial: 'P', color: 'bg-emerald-500' },
-                  { initial: 'A', color: 'bg-midnight' },
-                ].map((p, i) => (
-                  <div key={i} className={`w-10 h-10 rounded-none ${p.color} flex items-center justify-center text-white text-xs font-bold border-2 border-pure`}>
-                    {p.initial}
+                {/* Header */}
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-8">
+                    <span className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] uppercase">
+                      {feature.label}
+                    </span>
+                    <div className={`w-12 h-12 border flex items-center justify-center transition-colors ${
+                      feature.color === 'emerald' ? 'border-emerald-500 text-emerald-500' :
+                      feature.color === 'midnight' ? 'border-midnight text-midnight' :
+                      'border-amber-500 text-amber-500'
+                    }`}>
+                      <feature.icon size={22} strokeWidth={1.25} />
+                    </div>
                   </div>
-                ))}
-              </div>
-              <span className="text-sm text-muted-foreground font-medium">5,000+ Users</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={14} className="fill-midnight text-midnight" />
-              ))}
-              <span className="text-sm text-muted-foreground font-medium ml-1">4.9 Rating</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="hidden lg:flex items-center justify-center bg-ghost p-12">
-          <div className="w-full max-w-lg animate-scale-in">
-            <div className="flex items-center justify-between mb-6">
-              <span className="bento-label">FIG. 01</span>
-              <div className="flex items-center gap-4">
-                <div className="w-3 h-3 bg-midnight" />
-                <div className="w-3 h-3 bg-border" />
-                <div className="w-3 h-3 bg-border" />
+                  {/* Large Heading */}
+                  <h2 className={`text-4xl lg:text-5xl font-display font-black tracking-[tight] mb-4 ${
+                    feature.color === 'emerald' ? 'text-emerald-600' :
+                    feature.color === 'midnight' ? 'text-midnight' :
+                    'text-amber-500'
+                  }`}>
+                    {feature.id}
+                  </h2>
+                </div>
+
+                {/* Chart Area */}
+                <div className="flex-1 relative my-6">
+                  <WireframeChart type={feature.id.toLowerCase() as 'investing' | 'sip' | 'stocks'} />
+                </div>
+
+                {/* Footer */}
+                <div className="relative z-10 space-y-6">
+                  <p className="font-mono text-sm text-muted-foreground leading-relaxed">
+                    {feature.desc}
+                  </p>
+
+                  {/* Stats */}
+                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
+                    {feature.stats.map((stat, i) => (
+                      <div key={i}>
+                        <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest mb-1">
+                          {stat.label}
+                        </p>
+                        <p className={`font-mono text-lg font-bold ${
+                          stat.positive === true ? 'text-emerald-600' :
+                          stat.positive === false ? 'text-red-500' :
+                          'text-midnight'
+                        }`}>
+                          {stat.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CTA */}
+                  <Button 
+                    variant="outline" 
+                    className={`w-full justify-between group/btn rounded-none font-mono text-xs tracking-widest uppercase ${
+                      feature.color === 'emerald' ? 'border-emerald-500 text-emerald-600 hover:bg-emerald-500 hover:text-white' :
+                      feature.color === 'midnight' ? 'border-midnight text-midnight hover:bg-midnight hover:text-white' :
+                      'border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-white'
+                    }`}
+                  >
+                    Explore
+                    <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                  </Button>
+                </div>
               </div>
-            </div>
-            <div className="border border-border bg-pure p-8">
-              <WireframeChart />
-            </div>
-            <div className="grid grid-cols-3 gap-px bg-border mt-px">
-              <div className="bg-pure p-4 text-center">
-                <p className="text-xs font-mono text-muted-foreground mb-1">INVESTED</p>
-                <p className="text-xl font-bold text-midnight">₹12,00,000</p>
+            ))}
+          </div>
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-3 gap-px bg-border mt-px">
+            {[
+              { value: '50L+', label: 'Investors Trust' },
+              { value: '₹1200Cr+', label: 'Assets Managed' },
+              { value: '11+', label: 'Financial Tools' }
+            ].map((stat, i) => (
+              <div key={i} className="bg-ghost p-6 text-center">
+                <p className="text-2xl lg:text-3xl font-display font-bold text-midnight shuffle-number">
+                  {stat.value}
+                </p>
+                <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest mt-1">
+                  {stat.label}
+                </p>
               </div>
-              <div className="bg-pure p-4 text-center">
-                <p className="text-xs font-mono text-muted-foreground mb-1">RETURNS</p>
-                <p className="text-xl font-bold text-emerald-600">+₹8,45,000</p>
-              </div>
-              <div className="bg-pure p-4 text-center">
-                <p className="text-xs font-mono text-muted-foreground mb-1">GROWTH</p>
-                <p className="text-xl font-bold text-midnight">+142%</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -228,98 +329,93 @@ function BentoGrid() {
 
   return (
     <section ref={ref} className="py-24 px-8 max-w-7xl mx-auto">
-      <div className="mb-16">
-        <span className="inline-block text-xs font-mono text-muted-foreground tracking-label mb-4">CAPABILITIES</span>
-        <h2 className="text-4xl sm:text-5xl font-display font-bold text-midnight">
-          Financial Infrastructure
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-6 gap-px bg-border">
-        <div className={`col-span-4 row-span-2 bg-pure p-10 ${inView ? 'animate-fade-up' : 'opacity-0'}`}>
-          <div className="flex items-center justify-between mb-8">
-            <span className="bento-label">[01]</span>
-            <div className="w-10 h-10 border border-midnight flex items-center justify-center">
-              <Zap size={18} strokeWidth={1.25} />
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-px bg-border high-tension-enter blueprint-hover">
+        {/* Card 1: Slate Gradient - Automated to Accounting */}
+        <div className="col-span-1 md:col-span-4 row-span-2 bg-gradient-to-br from-slate-900 to-midnight p-10 flex flex-col justify-between blueprint-hover z-10 text-pure">
+          <div className="flex items-center justify-between mb-12">
+            <span className="font-mono text-xs uppercase tracking-widest text-slate-400">[01] Core Feature</span>
+            <div className="w-10 h-10 border border-slate-700 flex items-center justify-center">
+              <Zap size={18} strokeWidth={1} className="text-emerald-500" />
             </div>
           </div>
-          <h3 className="text-2xl font-display font-bold text-midnight mb-4">AI-Powered Analytics</h3>
-          <p className="text-muted-foreground max-w-md leading-relaxed mb-8">
-            Real-time portfolio analysis with predictive modeling for informed decision-making.
-          </p>
-          <div className="flex items-end gap-1 h-32">
-            {[30, 45, 55, 40, 70, 60, 85, 75, 95, 80, 100, 90].map((h, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-midnight"
-                style={{ height: `${h}%` }}
-              />
-            ))}
+          <div>
+            <h3 className="text-4xl font-display font-bold mb-4 tracking-tight">Automated to Accounting</h3>
+            <p className="text-slate-400 font-mono text-sm max-w-sm leading-relaxed mb-12">
+              Sync thousands of transactions instantly. Precision mapping without human error.
+            </p>
+            {/* Grayscale transaction volume bar chart - carved stone look */}
+            <div className="flex items-end gap-1 h-32 border-b border-slate-800 pb-1">
+              {[30, 45, 55, 40, 70, 60, 45, 75, 55, 80, 100, 90].map((h, i) => (
+                <div
+                  key={i}
+                  className="flex-1 bg-slate-700/50 hover:bg-slate-400 transition-colors"
+                  style={{ height: `${h}%` }}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className={`col-span-2 bg-pure p-8 ${inView ? 'animate-fade-up delay-100' : 'opacity-0'}`}>
+        {/* Card 2: White - Customer Growth */}
+        <div className="col-span-1 md:col-span-2 bg-pure p-8 border border-border blueprint-hover z-10 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <span className="bento-label">[02]</span>
-            <div className="w-8 h-8 border border-emerald-500 flex items-center justify-center">
-              <TrendingUp size={16} strokeWidth={1.25} className="text-emerald-600" />
-            </div>
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">[02] Metrics</span>
           </div>
-          <h3 className="text-4xl font-display font-bold text-midnight mb-1">
-            <AnimatedCounter end={142} prefix="+" suffix="%" />
-          </h3>
-          <p className="text-sm text-muted-foreground">Year over Year Growth</p>
-          <div className="mt-6">
-            <div className="h-1 bg-border">
-              <div className="h-full w-3/4 bg-emerald-500" />
-            </div>
+          <div className="my-auto">
+            <h3 className="text-5xl font-display font-black text-midnight mb-2 tracking-tighter shuffle-number">
+              +142<span className="text-emerald-600">%</span>
+            </h3>
+            <p className="text-sm font-mono text-muted-foreground">Customer Growth YOY</p>
           </div>
         </div>
 
-        <div className={`col-span-2 bg-pure p-8 ${inView ? 'animate-fade-up delay-200' : 'opacity-0'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <span className="bento-label">[03]</span>
-            <div className="w-8 h-8 border border-midnight flex items-center justify-center">
-              <BarChart3 size={16} strokeWidth={1.25} />
-            </div>
-          </div>
-          <h3 className="text-xl font-display font-bold text-midnight mb-4">Analytics Suite</h3>
-          <ul className="space-y-3">
-            {['Portfolio Overview', 'Risk Analysis', 'Tax Insights'].map((item, i) => (
-              <li key={i} className="flex items-center justify-between text-sm group cursor-pointer">
-                <span className="text-muted-foreground group-hover:text-midnight transition">{item}</span>
-                <ChevronRight size={14} className="text-muted-foreground" />
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className={`col-span-4 bg-pure p-10 ${inView ? 'animate-fade-up delay-300' : 'opacity-0'}`}>
+        {/* Card 3: White - Finance Analytics with Laura Theuxe snippet */}
+        <div className="col-span-1 md:col-span-2 bg-pure p-8 border border-border blueprint-hover z-10 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-8">
-            <div>
-              <span className="bento-label">[04]</span>
-              <h3 className="text-2xl font-display font-bold text-midnight mt-2">Bank-Grade Security</h3>
-              <p className="text-muted-foreground mt-2">256-bit encryption with RBI compliance</p>
-            </div>
-            <div className="w-12 h-12 border border-midnight flex items-center justify-center">
-              <Lock size={20} strokeWidth={1.25} />
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">[03] People</span>
+            <div className="w-8 h-8 rounded-full bg-slate-200 overflow-hidden grayscale border border-border">
+               {/* Laura snippet placeholder */}
+               <img src="https://i.pravatar.cc/100?img=47" alt="Laura Theuxe" className="w-full h-full object-cover" />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-px bg-border">
-            <div className="bg-ghost p-4 text-center">
-              <p className="text-xs font-mono text-muted-foreground mb-1">256-BIT</p>
-              <p className="text-sm font-bold text-midnight">SSL</p>
-            </div>
-            <div className="bg-ghost p-4 text-center">
-              <p className="text-xs font-mono text-muted-foreground mb-1">RBI</p>
-              <p className="text-sm font-bold text-midnight">COMPLIANT</p>
-            </div>
-            <div className="bg-ghost p-4 text-center">
-              <p className="text-xs font-mono text-muted-foreground mb-1">SEBI</p>
-              <p className="text-sm font-bold text-midnight">REGISTERED</p>
-            </div>
+          <div>
+            <h3 className="text-xl font-display font-bold text-midnight tracking-tight">Finance Analytics</h3>
+            <p className="text-sm font-mono text-muted-foreground mt-2">&quot;The absolute clarity this provides is unparalleled.&quot;</p>
+            <p className="text-xs font-mono font-bold text-midnight mt-4 uppercase tracking-wider">— Laura Theuxe</p>
           </div>
         </div>
+
+        {/* Card 4: Medium, White - To Secure and Compliant */}
+        <div className="col-span-1 md:col-span-6 bg-pure p-10 border border-border blueprint-hover z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+          <div className="max-w-xl">
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4 block">[04] Infrastructure</span>
+            <h3 className="text-3xl font-display font-bold text-midnight tracking-tight mb-4">To Secure and Compliant.</h3>
+            <p className="text-sm font-mono text-muted-foreground leading-relaxed">
+              Every packet, every transfer, locked under 256-bit encryption. Immutable audit trails with SEBI & RBI compliance built directly into the fabric of the platform.
+            </p>
+          </div>
+          
+          {/* Overlapping grayscale credit card mockup */}
+          <div className="relative w-64 h-40 shrink-0">
+             <div className="absolute inset-0 bg-slate-900 shadow-2xl skew-y-3 skew-x-3 rounded-md p-5 flex flex-col justify-between grayscale opacity-90 transition-transform hover:skew-y-0 hover:skew-x-0 cursor-pointer duration-500">
+               <div className="flex justify-between items-center text-slate-300">
+                 <Lock size={16} strokeWidth={1} />
+                 <span className="font-mono text-[10px] tracking-widest uppercase">Secured</span>
+               </div>
+               <div>
+                  <div className="w-8 h-6 bg-gradient-to-br from-slate-300 to-slate-500 rounded-sm mb-3 opacity-50"></div>
+                  <p className="font-mono text-slate-400 text-sm tracking-widest mb-1">**** **** **** 4092</p>
+                  <div className="flex justify-between items-center text-slate-500 font-mono text-[10px]">
+                    <span>ASF SYSTEM</span>
+                    <span>12/28</span>
+                  </div>
+               </div>
+             </div>
+             {/* overlapping background card */}
+             <div className="absolute inset-x-2 -bottom-2 top-2 bg-slate-800 shadow-xl skew-y-3 skew-x-3 rounded-md -z-10 grayscale opacity-40"></div>
+          </div>
+        </div>
+
       </div>
     </section>
   )

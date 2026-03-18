@@ -1,26 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { calculateIncomeTax, calculatorTypes } from '@/lib/calculator-engine'
 import { formatCurrency } from '@/lib/format-currency'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
-import { ArrowLeft, RotateCcw, Download } from 'lucide-react'
+import { ArrowLeft, RotateCcw, Download, Terminal, Activity } from 'lucide-react'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 const config = calculatorTypes['income-tax']
+const COLORS = ['#10B981', '#64748B', '#F59E0B']
 
 export default function IncomeTaxCalculator() {
-  const [income, setIncome] = useState(500000)
+  const [income, setIncome] = useState(800000)
   const [showComparison, setShowComparison] = useState(true)
 
-  const oldRegimeResult = calculateIncomeTax(income, 'old')
   const newRegimeResult = calculateIncomeTax(income, 'new')
+  const oldRegimeResult = calculateIncomeTax(income, 'old')
 
   const handleReset = () => {
-    setIncome(500000)
+    setIncome(800000)
   }
 
   const handleDownload = () => {
@@ -28,8 +28,8 @@ export default function IncomeTaxCalculator() {
       {
         calculator: config.name,
         income,
-        oldRegime: oldRegimeResult,
         newRegime: newRegimeResult,
+        oldRegime: oldRegimeResult,
         generatedAt: new Date().toISOString(),
       },
       null,
@@ -43,60 +43,92 @@ export default function IncomeTaxCalculator() {
     link.click()
   }
 
-  const pieData = [
-    { name: 'Tax', value: oldRegimeResult.totalTax },
-    { name: 'After Tax', value: income - oldRegimeResult.totalTax },
+  const comparisonData = [
+    { name: 'New Regime', tax: newRegimeResult.totalTax, fill: '#10B981' },
+    { name: 'Old Regime', tax: oldRegimeResult.totalTax, fill: '#64748B' },
   ]
 
-  const comparisonData = [
-    { name: 'Old Regime', tax: oldRegimeResult.totalTax },
-    { name: 'New Regime', tax: newRegimeResult.totalTax },
+  const pieData = [
+    { name: 'Tax', value: newRegimeResult.totalTax },
+    { name: 'After Tax', value: income - newRegimeResult.totalTax },
   ]
 
   return (
     <div>
-      {/* Back Button */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <Link href="/calculators" className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-semibold">
-            <ArrowLeft size={20} />
+      <div className="bg-midnight border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <Link href="/calculators" className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-500 font-mono text-sm transition-colors">
+            <ArrowLeft size={18} />
             Back to Calculators
           </Link>
         </div>
       </div>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <p className="text-sm font-semibold text-indigo-600 uppercase mb-2">Tax Planning</p>
-            <h1 className="text-4xl font-bold text-blue-900 mb-2">{config.name}</h1>
-            <p className="text-lg text-gray-600 max-w-2xl">{config.description}</p>
+      <div className="min-h-screen bg-midnight text-pure pt-4 pb-12 px-4 selection:bg-emerald-900 selection:text-pure">
+        <div className="max-w-6xl mx-auto border border-slate-800 bg-[#0B1120] blueprint-hover overflow-hidden">
+          
+          {/* Terminal Header */}
+          <div className="border-b border-slate-800 bg-[#0F172A] p-4 flex items-center justify-between">
+             <div className="flex items-center gap-3">
+               <Terminal size={18} className="text-emerald-500" />
+               <span className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                 [Tax] ASF Terminal // Income Tax 2025-26
+               </span>
+             </div>
+             <div className="flex items-center gap-4">
+               <div className="flex items-center gap-2 border border-slate-800 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-400">
+                 <Activity size={12} className="text-emerald-500 animate-pulse" />
+                 NEW REGIME
+               </div>
+             </div>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-8">
-            {/* Input Panel */}
-            <div>
-              <Card className="p-8 bg-white rounded-2xl shadow-lg">
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Annual Income</label>
-                    <div className="space-y-3">
-                      <Input
+          <div className="grid lg:grid-cols-2 gap-px bg-slate-800">
+            {/* INPUT TERMINAL */}
+            <div className="bg-[#090E17] p-8 lg:p-10">
+              <div className="mb-8">
+                <span className="font-mono text-emerald-500 text-xs tracking-widest uppercase block mb-2">
+                  Input Parameters
+                </span>
+                <h2 className="text-2xl font-display font-bold text-white mb-2">{config.name}</h2>
+                <p className="font-mono text-slate-500 text-sm leading-relaxed">{config.description}</p>
+              </div>
+
+              <div className="space-y-8">
+                <div className="group">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 flex justify-between mb-3">
+                    <span>Annual Income</span>
+                    <span className="text-emerald-400 transition-all group-hover:scale-105">
+                      ₹ {income.toLocaleString('en-IN')}
+                    </span>
+                  </label>
+                  
+                  <div className="space-y-4">
+                    <div className="relative h-2 bg-slate-800 overflow-hidden group/slider">
+                      <div 
+                        className="absolute inset-y-0 left-0 bg-emerald-500 transition-all duration-150"
+                        style={{
+                          width: `${(income / 50000000) * 100}%`
+                        }}
+                      />
+                      <input
                         type="range"
-                        min="0"
-                        max="50000000"
-                        step="10000"
+                        min={0}
+                        max={50000000}
+                        step={10000}
                         value={income}
                         onChange={(e) => setIncome(parseFloat(e.target.value))}
-                        className="w-full h-2 bg-gradient-to-r from-blue-400 to-indigo-600 rounded-lg appearance-none cursor-pointer"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       />
-                      <div className="flex items-center gap-3">
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-slate-500 text-sm">₹</span>
                         <Input
                           type="number"
-                          min="0"
-                          max="50000000"
-                          step="10000"
+                          min={0}
+                          max={50000000}
+                          step={10000}
                           value={income}
                           onChange={(e) => {
                             const newVal = parseFloat(e.target.value)
@@ -104,157 +136,144 @@ export default function IncomeTaxCalculator() {
                               setIncome(Math.max(0, Math.min(50000000, newVal)))
                             }
                           }}
-                          className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-indigo-600"
+                          className="input-solid rounded-none pl-8 bg-slate-900 border-slate-700 text-white font-mono text-lg h-12"
                         />
-                        <span className="text-sm text-gray-600 whitespace-nowrap">₹</span>
+                      </div>
+                      <div className="font-mono text-xs text-slate-500 whitespace-nowrap">
+                        [0 — 5 Cr]
                       </div>
                     </div>
                   </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4">
-                    <Button
-                      onClick={handleReset}
-                      variant="outline"
-                      className="flex-1 flex items-center justify-center gap-2 border-2 border-gray-200 hover:border-gray-300"
-                    >
-                      <RotateCcw size={18} />
-                      Reset
-                    </Button>
-                    <Button onClick={handleDownload} className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
-                      <Download size={18} />
-                      Download
-                    </Button>
-                  </div>
-
-                  {/* Toggle Comparison */}
-                  <div className="pt-4 border-t">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={showComparison}
-                        onChange={(e) => setShowComparison(e.target.checked)}
-                        className="w-4 h-4 rounded"
-                      />
-                      <span className="text-sm font-medium text-gray-700">Show Old vs New Regime Comparison</span>
-                    </label>
-                  </div>
                 </div>
-              </Card>
+
+                <div className="flex items-center gap-4 pt-4 border-t border-slate-800">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showComparison}
+                      onChange={(e) => setShowComparison(e.target.checked)}
+                      className="w-4 h-4 rounded-none border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+                    />
+                    <span className="font-mono text-xs text-slate-400">Compare Old vs New</span>
+                  </label>
+                </div>
+
+                <div className="flex gap-3 pt-6 border-t border-slate-800">
+                  <Button
+                    onClick={handleReset}
+                    variant="outline"
+                    className="flex-1 flex items-center justify-center gap-2 border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-white rounded-none font-mono text-sm"
+                  >
+                    <RotateCcw size={14} />
+                    Reset
+                  </Button>
+                  <Button 
+                    onClick={handleDownload} 
+                    className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white hover:bg-emerald-500 rounded-none font-mono text-sm"
+                  >
+                    <Download size={14} />
+                    Export
+                  </Button>
+                </div>
+              </div>
             </div>
 
-            {/* Output Panel */}
-            <div className="space-y-6">
-              {/* Current Regime Card */}
-              <Card className="p-8 bg-gradient-to-br from-blue-900 to-indigo-900 rounded-2xl shadow-lg text-white">
-                <h2 className="text-2xl font-bold mb-6">Current Tax Liability</h2>
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-white/80 text-sm mb-1">Annual Income</p>
-                    <p className="text-3xl font-bold">{formatCurrency(income)}</p>
-                  </div>
-                  <div className="bg-white/10 rounded-lg p-4">
-                    <p className="text-white/80 text-sm mb-1">Income Tax (New Regime)</p>
-                    <p className="text-4xl font-bold">{formatCurrency(newRegimeResult.totalTax)}</p>
-                  </div>
-                  <div>
-                    <p className="text-white/80 text-sm mb-1">Effective Tax Rate</p>
-                    <p className="text-2xl font-bold text-green-300">{newRegimeResult.effectiveRate.toFixed(2)}%</p>
-                  </div>
+            {/* OUTPUT TERMINAL */}
+            <div className="bg-[#0B1525] p-8 lg:p-10">
+              <div className="mb-6 flex items-center justify-between">
+                <span className="font-mono text-emerald-500 text-xs tracking-widest uppercase block">
+                  Computation Output
+                </span>
+                <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
+                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                  PROCESSED
                 </div>
-              </Card>
+              </div>
 
-              {/* Tax Breakdown */}
-              <Card className="p-6 bg-white rounded-2xl shadow-lg">
-                <h3 className="text-lg font-bold text-blue-900 mb-4">Tax Breakdown (New Regime)</h3>
-                <div className="space-y-3">
-                  {newRegimeResult.breakdown.map((item, idx) => (
-                    <div key={idx} className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-                      <span className="text-sm text-gray-600">{item.bracket}</span>
-                      <span className="font-semibold text-blue-900">{formatCurrency(item.tax)}</span>
+              <div className="space-y-6">
+                {/* New Regime Result */}
+                <div className="bg-slate-900/50 border border-emerald-500/30 p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-xs text-emerald-500 uppercase tracking-widest">New Regime 2025-26</span>
+                    <span className="font-mono text-xs text-emerald-500 uppercase tracking-widest">Recommended</span>
+                  </div>
+                  <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-2">Total Tax Liability</p>
+                  <p className="font-mono text-4xl text-emerald-500 font-bold mb-4">{formatCurrency(newRegimeResult.totalTax)}</p>
+                  <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+                    <div>
+                      <p className="font-mono text-[10px] text-slate-500">Tax</p>
+                      <p className="font-mono text-sm text-white">{formatCurrency(newRegimeResult.totalTax - newRegimeResult.cess)}</p>
                     </div>
-                  ))}
+                    <div>
+                      <p className="font-mono text-[10px] text-slate-500">Cess 4%</p>
+                      <p className="font-mono text-sm text-white">{formatCurrency(newRegimeResult.cess)}</p>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[10px] text-slate-500">Effective</p>
+                      <p className="font-mono text-sm text-emerald-500">{newRegimeResult.effectiveRate.toFixed(2)}%</p>
+                    </div>
+                  </div>
                 </div>
-              </Card>
+
+                {/* Comparison Chart */}
+                {showComparison && (
+                  <div className="space-y-4">
+                    <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest">Regime Comparison</p>
+                    
+                    <ResponsiveContainer width="100%" height={200}>
+                      <BarChart data={comparisonData} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                        <XAxis type="number" stroke="#64748B" fontSize={12} fontFamily="Geist Mono" tickFormatter={(v) => `₹${(v/1000).toFixed(0)}K`} />
+                        <YAxis type="category" dataKey="name" stroke="#64748B" fontSize={12} fontFamily="Geist Mono" width={100} />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#0F172A', border: '1px solid #1E293B', borderRadius: 0, fontFamily: 'Geist Mono' }}
+                          formatter={(value: any) => formatCurrency(value)}
+                        />
+                        <Bar dataKey="tax" name="Tax Liability" radius={0}>
+                          {comparisonData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+
+                    <div className="bg-slate-900/50 p-4 border border-slate-800">
+                      <p className="font-mono text-[10px] text-emerald-500 uppercase tracking-widest mb-2">Savings with New Regime</p>
+                      <p className="font-mono text-2xl text-emerald-500 font-bold">
+                        {formatCurrency(Math.max(0, oldRegimeResult.totalTax - newRegimeResult.totalTax))}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tax Breakdown */}
+                <div className="bg-slate-900/50 p-4 border border-slate-800">
+                  <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-4">Tax Slab Breakdown</p>
+                  <div className="space-y-2">
+                    {newRegimeResult.breakdown.map((item, idx) => (
+                      <div key={idx} className="flex justify-between items-center py-2 border-b border-slate-800 last:border-0">
+                        <span className="font-mono text-xs text-slate-400">{item.bracket} @ {item.rate}%</span>
+                        <span className="font-mono text-sm text-white">{formatCurrency(item.tax)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Comparison Section */}
-          {showComparison && (
-            <div className="mt-12 bg-white rounded-2xl p-8 shadow-lg">
-              <h2 className="text-2xl font-bold text-blue-900 mb-8">Old vs New Regime Comparison</h2>
-
-              {/* Comparison Chart */}
-              <div className="grid md:grid-cols-2 gap-8 mb-8">
-                <div>
-                  <h3 className="text-lg font-bold text-blue-900 mb-4">Tax Comparison</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={comparisonData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis />
-                      <Tooltip formatter={(value: any) => formatCurrency(value)} />
-                      <Bar dataKey="tax" fill="#1E3A8A" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-lg">
-                    <p className="text-sm text-gray-600 mb-1">Old Regime Tax</p>
-                    <p className="text-2xl font-bold text-blue-900">{formatCurrency(oldRegimeResult.totalTax)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Effective Rate: {oldRegimeResult.effectiveRate.toFixed(2)}%</p>
-                  </div>
-                  <div className="p-4 bg-indigo-50 rounded-lg">
-                    <p className="text-sm text-gray-600 mb-1">New Regime Tax</p>
-                    <p className="text-2xl font-bold text-indigo-600">{formatCurrency(newRegimeResult.totalTax)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Effective Rate: {newRegimeResult.effectiveRate.toFixed(2)}%</p>
-                  </div>
-                  <div className="p-4 bg-green-50 rounded-lg border-2 border-green-200">
-                    <p className="text-sm text-gray-600 mb-1">Best Option</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      {newRegimeResult.totalTax < oldRegimeResult.totalTax ? 'New Regime' : 'Old Regime'}
-                    </p>
-                    <p className="text-xs text-green-700 mt-1">
-                      Save: {formatCurrency(Math.abs(newRegimeResult.totalTax - oldRegimeResult.totalTax))}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Detailed Breakdown */}
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <h4 className="font-bold text-blue-900 mb-4">Old Regime Breakdown</h4>
-                  <div className="space-y-2">
-                    {oldRegimeResult.breakdown.map((item, idx) => (
-                      <div key={idx} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{item.bracket}</span>
-                        <span className="font-semibold">₹{item.tax.toLocaleString('en-IN')}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-bold text-blue-900 mb-4">New Regime Breakdown</h4>
-                  <div className="space-y-2">
-                    {newRegimeResult.breakdown.map((item, idx) => (
-                      <div key={idx} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{item.bracket}</span>
-                        <span className="font-semibold">₹{item.tax.toLocaleString('en-IN')}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+          {/* Footer Status Bar */}
+          <div className="border-t border-slate-800 bg-[#0F172A] p-3 flex items-center justify-between font-mono text-[10px] text-slate-500">
+            <div className="flex items-center gap-4">
+              <span>ASF CALCULATOR v2.0</span>
+              <span className="w-px h-3 bg-slate-700" />
+              <span>Assam School of Finance</span>
             </div>
-          )}
-
-          {/* Disclaimer */}
-          <div className="mt-8 bg-amber-50 border-l-4 border-amber-400 p-6 rounded">
-            <p className="text-sm text-amber-800">
-              <strong>Disclaimer:</strong> These calculations are for informational purposes only. Tax laws change frequently. Please consult a qualified tax professional for accurate tax planning advice.
-            </p>
+            <div className="flex items-center gap-4">
+              <span>{new Date().toLocaleDateString('en-IN')}</span>
+              <span className="w-px h-3 bg-slate-700" />
+              <span className="text-emerald-500">SYSTEM READY</span>
+            </div>
           </div>
         </div>
       </div>

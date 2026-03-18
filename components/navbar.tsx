@@ -45,9 +45,9 @@ export function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-pure/95 backdrop-blur-sm border-b border-border'
+          ? 'bg-pure/80 backdrop-blur-3xl border-b border-border'
           : 'bg-pure'
       }`}
     >
@@ -63,12 +63,12 @@ export function Navbar() {
           </a>
 
           <div className="hidden md:flex items-center gap-4">
-            <a href="/" className="text-sm font-medium text-muted-foreground hover:text-midnight transition-colors">
+            <a href="/" className="cmd-hover text-sm font-medium text-muted-foreground hover:text-midnight transition-colors uppercase tracking-widest pl-6">
               Home
             </a>
 
             <div className="relative group">
-              <button className="text-sm font-medium text-muted-foreground hover:text-midnight transition-colors flex items-center gap-1">
+              <button className="cmd-hover text-sm font-medium text-muted-foreground hover:text-midnight transition-colors flex items-center gap-1 uppercase tracking-widest pl-6">
                 Calculators
                 <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
               </button>
@@ -98,12 +98,12 @@ export function Navbar() {
               </div>
             </div>
 
-            <a href="/blog" className="text-sm font-medium text-muted-foreground hover:text-midnight transition-colors">
+            <a href="/blog" className="cmd-hover text-sm font-medium text-muted-foreground hover:text-midnight transition-colors uppercase tracking-widest pl-6">
               Blog
             </a>
 
             <div className="relative group">
-              <button className="text-sm font-medium text-muted-foreground hover:text-midnight transition-colors flex items-center gap-1">
+              <button className="cmd-hover text-sm font-medium text-muted-foreground hover:text-midnight transition-colors flex items-center gap-1 uppercase tracking-widest pl-6">
                 Resources
                 <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
               </button>
@@ -124,7 +124,7 @@ export function Navbar() {
               </div>
             </div>
 
-            <a href="/courses" className="text-sm font-medium text-muted-foreground hover:text-midnight transition-colors">
+            <a href="/courses" className="cmd-hover text-sm font-medium text-muted-foreground hover:text-midnight transition-colors uppercase tracking-widest pl-6">
               Courses
             </a>
           </div>
